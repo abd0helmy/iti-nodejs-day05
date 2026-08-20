@@ -1,0 +1,102 @@
+@host = http://localhost:3000/api/v1
+@adminToken = PASTE_ADMIN_TOKEN_HERE
+@userToken = PASTE_USER_TOKEN_HERE
+@taskId = PASTE_TASK_ID_HERE
+@otherUserToken = PASTE_OTHER_USER_TOKEN_HERE
+
+### Create a new task (authenticated user)
+POST {{host}}/tasks
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "title": "Build REST API",
+  "description": "Implement express-validator and Mongoose models",
+  "status": "in-progress",
+  "priority": 8,
+  "dueDate": "2026-12-31T23:59:59.000Z",
+  "collaborators": []
+}
+
+### Create a new task - No Token (401)
+POST {{host}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Unauthorized Task"
+}
+
+### Create a new task - Validation Error
+POST {{host}}/tasks
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "title": "A",
+  "priority": 15,
+  "dueDate": "2020-01-01"
+}
+
+### Get all tasks (authenticated)
+GET {{host}}/tasks
+Authorization: Bearer {{userToken}}
+
+### Get all tasks - No Token (401)
+GET {{host}}/tasks
+
+### Get a task by ID (owner)
+GET {{host}}/tasks/{{taskId}}
+Authorization: Bearer {{userToken}}
+
+### Get a task by ID (admin)
+GET {{host}}/tasks/{{taskId}}
+Authorization: Bearer {{adminToken}}
+
+### Get a task by ID - Forbidden (not owner/collaborator)
+GET {{host}}/tasks/{{taskId}}
+Authorization: Bearer {{otherUserToken}}
+
+### Update a task by ID (owner)
+PUT {{host}}/tasks/{{taskId}}
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "title": "Updated REST API Task",
+  "status": "completed",
+  "priority": 10
+}
+
+### Update a task by ID (admin)
+PUT {{host}}/tasks/{{taskId}}
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "status": "completed"
+}
+
+### Update a task - Forbidden (not owner/collaborator)
+PUT {{host}}/tasks/{{taskId}}
+Content-Type: application/json
+Authorization: Bearer {{otherUserToken}}
+
+{
+  "title": "Hacked Title"
+}
+
+### Delete a task by ID (owner)
+DELETE {{host}}/tasks/{{taskId}}
+Authorization: Bearer {{userToken}}
+
+### Delete a task by ID (admin)
+DELETE {{host}}/tasks/{{taskId}}
+Authorization: Bearer {{adminToken}}
+
+### Delete a task - Forbidden (not owner/collaborator)
+DELETE {{host}}/tasks/{{taskId}}
+Authorization: Bearer {{otherUserToken}}
+
+### Invalid Token
+GET {{host}}/tasks/{{taskId}}
+Authorization: Bearer invalid.token.here

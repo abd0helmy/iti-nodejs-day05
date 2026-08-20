@@ -1,0 +1,69 @@
+@host = http://localhost:3000/api/v1
+
+
+### Register a new user
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "password123"
+}
+
+### Register - Validation Error (short name, invalid email, short password)
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "A",
+  "email": "invalid-email",
+  "password": "123"
+}
+
+### Register - Duplicate Email
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Abdo Helmy",
+  "email": "abdo@example.com",
+  "password": "password123"
+}
+
+
+### Login
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "john@example.com",
+  "password": "password123"
+}
+
+### Login - Wrong Password
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "abdo@example.com",
+  "password": "wrongpassword"
+}
+
+### Login - Non-existent Email
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "nonexistent@example.com",
+  "password": "password123"
+}
+
+### Login - Validation Error (missing fields)
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "",
+  "password": ""
+}

@@ -1,0 +1,106 @@
+@host = http://localhost:3000/api/v1
+@adminToken = PASTE_ADMIN_TOKEN_HERE
+@userToken = PASTE_USER_TOKEN_HERE
+@userId = PASTE_USER_ID_HERE
+@adminId = PASTE_ADMIN_ID_HERE
+
+### Get All Users (admin only)
+GET {{host}}/users
+Authorization: Bearer {{adminToken}}
+
+### Get All Users - Forbidden (regular user)
+GET {{host}}/users
+Authorization: Bearer {{userToken}}
+
+### Get All Users - No Token (401)
+GET {{host}}/users
+
+### Get a User by ID (own profile)
+GET {{host}}/users/{{userId}}
+Authorization: Bearer {{userToken}}
+
+### Get a User by ID (admin accessing any user)
+GET {{host}}/users/{{userId}}
+Authorization: Bearer {{adminToken}}
+
+### Get a User by ID - Forbidden (accessing another user's profile)
+GET {{host}}/users/{{adminId}}
+Authorization: Bearer {{userToken}}
+
+### Create a New User (admin only)
+POST {{host}}/users
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "Jane Smith",
+  "email": "jane@example.com",
+  "password": "password123",
+  "role": "user"
+}
+
+### Create a User - Forbidden (regular user)
+POST {{host}}/users
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "name": "Jane Smith",
+  "email": "jane@example.com",
+  "password": "password123"
+}
+
+### Create a User - Validation Error
+POST {{host}}/users
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "A",
+  "email": "invalid-email",
+  "password": "123"
+}
+
+### Update a User by ID (own profile)
+PUT {{host}}/users/{{userId}}
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "name": "John Doe Updated"
+}
+
+### Update a User by ID (admin updating any user)
+PUT {{host}}/users/{{userId}}
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "name": "John Updated By Admin",
+  "role": "admin"
+}
+
+### Update a User - Forbidden (updating another user's profile)
+PUT {{host}}/users/{{adminId}}
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "name": "Hacked Name"
+}
+
+### Delete a User by ID (own account)
+DELETE {{host}}/users/{{userId}}
+Authorization: Bearer {{userToken}}
+
+### Delete a User by ID (admin deleting any user)
+DELETE {{host}}/users/{{userId}}
+Authorization: Bearer {{adminToken}}
+
+### Delete a User - Forbidden (deleting another user)
+DELETE {{host}}/users/{{adminId}}
+Authorization: Bearer {{userToken}}
+
+### Invalid Token
+GET {{host}}/users
+Authorization: Bearer invalid.token.here
